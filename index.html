@@ -13,19 +13,31 @@
 <meta property="og:url" content="https://pirpirsakinlesiyor.com/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="giris/pirpir.webp">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/giris/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kitap Oyunları">
 <link rel="preload" as="image" href="giris/arka-plan-k.webp" media="(max-width: 1000px)">
 <link rel="preload" as="image" href="giris/arka-plan.webp" media="(min-width: 1001px)">
 <style>
 @font-face{font-family:"Patrick Hand";src:url(giris/yazi.ttf) format("truetype");font-display:swap}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#1E7F73}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 /* u: ekranın kısa kenarına göre ölçü birimi (her cihazda orantılı kalır) */
 :root{--u:min(1vw,1vh);--u:min(1dvw,1dvh)}
-body{font-family:"Patrick Hand",system-ui,sans-serif;color:#2E3138;background:#2BA89A url(giris/arka-plan.webp) center/cover no-repeat;
+body{font-family:"Patrick Hand",system-ui,sans-serif;color:#2E3138;background:transparent;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2*var(--u));
   min-height:100vh;min-height:100dvh;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-@media (max-width:1000px){body{background-image:url(giris/arka-plan-k.webp)}}
+/* arka plan ekranın tamamını kaplar: çentik, alt çubuk ve tarayıcı çubuklarının arkası dahil */
+.zemin{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;background:#2BA89A url(giris/arka-plan.webp) center/cover no-repeat;z-index:-1}
+@media (max-width:1000px){.zemin{background-image:url(giris/arka-plan-k.webp)}}
+.ipucu{position:fixed;z-index:3;top:calc(2*var(--u) + env(safe-area-inset-top));right:calc(2*var(--u) + env(safe-area-inset-right));display:none;align-items:center;gap:8px;background:rgba(255,255,255,.95);padding:6px 8px 5px 12px;border-radius:999px;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.ipucu button{border:0;background:#e9e2d6;border-radius:50%;width:24px;height:24px;font-size:15px;line-height:24px;cursor:pointer}
+.ipucu.goster{display:flex}
 a{color:inherit;text-decoration:none}
 a:focus-visible{outline:4px solid #FFD66B;outline-offset:6px;border-radius:12px}
 
@@ -98,12 +110,14 @@ h1 small{display:block;font-size:.45em;color:#C9512F;letter-spacing:.06em}
   .kitap{width:min(calc(30*var(--u)),22vh)}
   h1{margin-bottom:calc(9*var(--u))}
   .etiket{display:none}
-  body{background-position:55% center}
+  .zemin{background-position:55% center}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.kb,.konf,.uc{display:none}}
 </style>
 </head>
 <body>
+<div class="zemin" aria-hidden="true"></div>
+<div class="ipucu" id="ipucu"><span>Tam ekran için: Paylaş ⬆︎ → Ana Ekrana Ekle</span><button type="button" aria-label="Kapat">×</button></div>
 <h1><small>Çağrı Odabaşı'nın kitapları</small>Kitaplar oyun oldu!</h1>
 <main class="raf">
   <a class="kitap" id="pirpir" href="pirpir/" aria-label="Pırpır Sakinleşiyor oyununu oyna">
@@ -121,6 +135,13 @@ h1 small{display:block;font-size:.45em;color:#C9512F;letter-spacing:.06em}
 <div class="etiket"><span>bir kitaptan oyuna</span><img src="giris/ucanfil.svg" alt="Uçan Fil"></div>
 <div id="cevir" role="alert"><div class="tel"></div><div class="ok">↻</div><div>Oynamak için ekranı yan çevir</div></div>
 <script>
+(function(){ /* iPhone Safari tam ekran desteklemez: ana ekrana eklenince oyunlar tam ekran açılır */
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var ekli = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  var el = document.getElementById('ipucu'); var kapandi = false; try { kapandi = localStorage.getItem('ipucuKapandi') === '1'; } catch (e) {}
+  if (ios && !ekli && !kapandi) el.classList.add('goster');
+  el.querySelector('button').addEventListener('click', function () { el.classList.remove('goster'); try { localStorage.setItem('ipucuKapandi', '1'); } catch (e) {} });
+})();
 (function(){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var b = document.body, i, e, s;
