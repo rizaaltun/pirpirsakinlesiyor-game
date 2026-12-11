@@ -177,6 +177,14 @@ h1 small{display:block;font-size:.45em;color:#C9512F;letter-spacing:.06em}
     if (istek) { istek.prompt(); istek.userChoice.then(function () { istek = null; dugme.classList.remove('goster'); }); return; }
     rehber.classList.add('acik');
   });
+  /* Android: oyuna ilk girişte ekleme onayı kendiliğinden çıkar (tarayıcı bu pencereyi ancak bir dokunuştan sonra açmaya izin verir) */
+  document.querySelectorAll('.kitap').forEach(function (k) { k.addEventListener('click', function (e) {
+    var soruldu = false; try { soruldu = localStorage.getItem('ekleSoruldu') === '1'; } catch (x) {}
+    if (!istek || soruldu) return;
+    e.preventDefault(); try { localStorage.setItem('ekleSoruldu', '1'); } catch (x) {}
+    var git = function () { location.href = k.href; };
+    istek.prompt(); istek.userChoice.then(git, git); istek = null; dugme.classList.remove('goster');
+  }); });
   rehber.addEventListener('click', function (e) { if (e.target === rehber || e.target.classList.contains('kapat')) rehber.classList.remove('acik'); });
 })();
 (function(){
